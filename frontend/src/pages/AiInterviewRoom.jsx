@@ -293,7 +293,8 @@ function AiInterviewRoom({ settings, questions }) {
   // (Groq unavailable). Either way the answer is recorded and they can move on.
   const answeredCurrent = scores != null || scoringUnavailable;
   const minTimeMet = qSeconds >= MIN_SECONDS;
-  const canSubmit = minTimeMet && !scoring;
+  const hasTranscript = transcript.trim() !== "";
+  const canSubmit = minTimeMet && !scoring && hasTranscript;
   const canGoNext = answeredCurrent && minTimeMet;
 
   /* finish only allowed once every question is answered */
@@ -388,6 +389,8 @@ function AiInterviewRoom({ settings, questions }) {
               title={
                 !minTimeMet
                   ? `Take at least ${MIN_SECONDS}s on this question`
+                  : !hasTranscript
+                  ? "Say your answer first"
                   : "Submit your answer"
               }
             >
@@ -395,6 +398,8 @@ function AiInterviewRoom({ settings, questions }) {
                 ? "Scoring…"
                 : !minTimeMet
                 ? `Submit in ${MIN_SECONDS - qSeconds}s`
+                : !hasTranscript
+                ? "Say your answer first"
                 : answeredCurrent
                 ? "Re-evaluate answer"
                 : "Submit answer"
